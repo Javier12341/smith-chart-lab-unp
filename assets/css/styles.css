@@ -49,6 +49,7 @@ a:hover{text-decoration:underline}
 ::-webkit-scrollbar-thumb{background:#22314f;border-radius:6px}
 ::-webkit-scrollbar-thumb:hover{background:#2d3f66}
 
+/* ---------- Encabezado ---------- */
 .topbar{
   display:flex;
   justify-content:space-between;
@@ -61,7 +62,25 @@ a:hover{text-decoration:underline}
   top:0;
   z-index:30;
 }
-.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.brand-logo{
+  width:40px;
+  height:40px;
+  object-fit:contain;
+  flex-shrink:0;
+  filter: drop-shadow(0 0 6px rgba(201,162,39,0.25));
+}
+.brand-text{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+}
 .brand-title{
   font-size:.92rem;
   letter-spacing:1.4px;
@@ -81,6 +100,7 @@ a:hover{text-decoration:underline}
 }
 .topbar-actions{display:flex;gap:8px;flex-shrink:0}
 
+/* ---------- Pestañas ---------- */
 .tabs{
   display:flex;
   flex-wrap:nowrap;
@@ -122,6 +142,7 @@ a:hover{text-decoration:underline}
 }
 .tab:focus-visible{outline:2px solid var(--accent-strong);outline-offset:-2px}
 
+/* ---------- Contenido ---------- */
 .tab-content{
   flex:1;
   padding:18px 24px;
@@ -185,6 +206,7 @@ a:hover{text-decoration:underline}
   .topbar{padding:10px 14px}
 }
 
+/* ---------- Paneles ---------- */
 .panel{
   background:linear-gradient(180deg,var(--panel),var(--panel2));
   border:1px solid var(--border);
@@ -211,6 +233,7 @@ a:hover{text-decoration:underline}
 .hint{font-size:.72rem;color:var(--muted2);letter-spacing:.3px}
 .head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
+/* ---------- Canvas ---------- */
 canvas{
   width:100%;
   height:auto;
@@ -227,6 +250,7 @@ canvas{
 #lineScheme{max-height:220px}
 #linePlots{max-height:52vh}
 
+/* ---------- Leyendas ---------- */
 .chart-legend{
   display:flex;
   flex-wrap:wrap;
@@ -254,6 +278,7 @@ canvas{
   flex-shrink:0;
 }
 
+/* ---------- Onda ---------- */
 .wave-controls{
   display:flex;
   gap:14px;
@@ -303,6 +328,7 @@ canvas{
   flex-shrink:0;
 }
 
+/* ---------- Campos ---------- */
 .field{margin-bottom:11px}
 .field:last-child{margin-bottom:0}
 .field label{
@@ -372,6 +398,7 @@ select:focus{outline:none;border-color:var(--accent2)}
   background:#12203a;
 }
 
+/* ---------- Botones ---------- */
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .btn{
   border:1px solid var(--border);
@@ -405,6 +432,7 @@ select:focus{outline:none;border-color:var(--accent2)}
   background:#12203a;
 }
 
+/* ---------- Readouts ---------- */
 .readouts{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -436,6 +464,7 @@ select:focus{outline:none;border-color:var(--accent2)}
   text-overflow:ellipsis;
 }
 
+/* ---------- Estado ---------- */
 .status{display:flex;align-items:center;gap:9px;font-size:.9rem;margin-bottom:9px}
 .dot{
   width:10px;height:10px;border-radius:50%;
@@ -459,6 +488,7 @@ select:focus{outline:none;border-color:var(--accent2)}
 }
 .status-note{font-size:.74rem;color:var(--muted);margin-top:8px;line-height:1.45}
 
+/* ---------- Texto / fórmula ---------- */
 .explain{font-size:.82rem;line-height:1.6;color:#c8d4ee}
 .formula{
   font-family:var(--mono);
@@ -473,6 +503,7 @@ select:focus{outline:none;border-color:var(--accent2)}
   overflow-x:auto;
 }
 
+/* ---------- Pie ---------- */
 .footer{
   text-align:center;
   font-size:.72rem;
@@ -482,6 +513,7 @@ select:focus{outline:none;border-color:var(--accent2)}
   letter-spacing:.4px;
 }
 
+/* ---------- Modo agrandar ---------- */
 body.zoomed .lab-side,
 body.zoomed .wave-side,
 body.zoomed .lines-side{display:none}
@@ -493,6 +525,7 @@ body.zoomed #wave,
 body.zoomed #lineSmith{max-height:82vh}
 body.zoomed .topbar-actions #btnZoom{color:var(--accent2);border-color:var(--accent2)}
 
+/* ---------- Accesibilidad ---------- */
 :focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
 .sr-only{
   position:absolute;width:1px;height:1px;padding:0;margin:-1px;
