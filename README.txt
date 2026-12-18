@@ -1,4 +1,4 @@
-```markdown
+```
 # Smith Chart Lab — UNP EE3405
 
 Laboratorio virtual interactivo de la **Carta de Smith**, **onda estacionaria**, **práctica guiada** y **líneas de transmisión**, correspondiente a la Unidad III (Semana 13) del sílabo **EE3405 Teoría de Campos Electromagnéticos**, Facultad de Ciencias, Universidad Nacional de Piura.
