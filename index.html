@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Laboratorio Virtual de la Carta de Smith · UNP EE3405</title>
+<link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">UNIVERSIDAD NACIONAL DE PIURA</div>
+      <div class="brand-sub">Facultad de Ciencias · EE3405 Teoría de Campos Electromagnéticos</div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnZoom" class="btn ghost">Agrandar</button>
+      <button id="btnExport" class="btn ghost">Exportar PNG</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="lab">1 · Laboratorio</button>
+    <button class="tab" data-tab="wave">2 · Onda estacionaria</button>
+    <button class="tab" data-tab="guided">3 · Práctica guiada</button>
+    <button class="tab" data-tab="lines">4 · Líneas de transmisión</button>
+  </nav>
+
+  <main class="tab-content" id="tabContent">
+
+    <!-- ===== TAB 1: LABORATORIO ===== -->
+    <section class="tab-panel active" id="panel-lab">
+      <div class="lab-grid">
+        <div class="panel chart-sticky">
+          <div class="panel-head">
+            <h2>Carta de Smith</h2>
+            <div class="head-actions">
+              <button id="btnAdmittance" class="btn ghost btn-sm">Admitancia (Y)</button>
+              <button id="btnPrintMode" class="btn ghost btn-sm">Modo impresión</button>
+              <button id="btnDragMode" class="btn ghost btn-sm">Arrastrar: libre</button>
+              <button id="btnResetView" class="btn ghost btn-sm">Restablecer vista</button>
+            </div>
+          </div>
+          <canvas id="smith" width="900" height="900"></canvas>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+
+        <aside class="lab-side">
+          <section class="panel">
+            <div class="panel-head"><h2>Impedancia de carga Z_L</h2></div>
+
+            <div class="field">
+              <label>Impedancia característica Z₀ (Ω)</label>
+              <div class="row">
+                <input type="range" id="z0Range" min="10" max="200" step="1" value="50" />
+                <input type="number" id="z0Num" value="50" step="1" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>R_L (Ω) — parte real</label>
+              <div class="row">
+                <input type="range" id="rOhmRange" min="0" max="250" step="0.5" value="73" />
+                <input type="number" id="rOhmNum" value="73" step="0.5" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>X_L (Ω) — parte imaginaria</label>
+              <div class="row">
+                <input type="range" id="xOhmRange" min="-200" max="200" step="0.5" value="42" />
+                <input type="number" id="xOhmNum" value="42" step="0.5" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>r = R_L / Z₀ (normalizada)</label>
+              <div class="row">
+                <input type="range" id="rRange" min="0" max="5" step="0.01" value="1.46" />
+                <input type="number" id="rNum" value="1.46" step="0.01" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>x = X_L / Z₀ (normalizada)</label>
+              <div class="row">
+                <input type="range" id="xRange" min="-4" max="4" step="0.01" value="0.84" />
+                <input type="number" id="xNum" value="0.84" step="0.01" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Frecuencia f (GHz)</label>
+              <div class="row">
+                <input type="range" id="fRange" min="0.1" max="30" step="0.1" value="2.4" />
+                <input type="number" id="fNum" value="2.4" step="0.1" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Permitividad relativa εᵣ</label>
+              <div class="row">
+                <input type="range" id="erRange" min="1" max="10" step="0.01" value="1" />
+                <input type="number" id="erNum" value="1" step="0.01" />
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Línea de transmisión</h2></div>
+
+            <div class="field">
+              <label>Distancia d hacia el generador (λ) — mueve Z_in(d)</label>
+              <div class="row">
+                <input type="range" id="dRange" min="0" max="0.5" step="0.001" value="0" />
+                <input type="number" id="dNum" value="0" step="0.001" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Tipo de stub</label>
+              <div class="segmented" id="stubType">
+                <button data-val="short" class="active">Cortocircuito</button>
+                <button data-val="open">Abierto</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Preset de carga</label>
+              <select id="preset"></select>
+            </div>
+
+            <div class="actions">
+              <button id="btnAdapt" class="btn primary">Adaptar automáticamente</button>
+              <button id="btnReset" class="btn ghost">Restablecer</button>
+            </div>
+
+            <div class="actions">
+              <button id="btnSol1" class="btn ghost">Solución 1</button>
+              <button id="btnSol2" class="btn ghost">Solución 2</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Resultados</h2></div>
+            <div class="readouts">
+              <div class="readout"><div class="k">Γ_L</div><div class="v" id="outGamma">—</div></div>
+              <div class="readout"><div class="k">|Γ_L|</div><div class="v" id="outGammaMag">—</div></div>
+              <div class="readout"><div class="k">Fase Γ_L</div><div class="v" id="outPhase">—</div></div>
+              <div class="readout"><div class="k">VSWR (carga)</div><div class="v" id="outVswr">—</div></div>
+              <div class="readout"><div class="k">Pérdida de retorno</div><div class="v" id="outRl">—</div></div>
+              <div class="readout"><div class="k">Z_L (Ω)</div><div class="v" id="outZL">—</div></div>
+              <div class="readout"><div class="k">y_L normalizada</div><div class="v" id="outYL">—</div></div>
+              <div class="readout"><div class="k">λ (m)</div><div class="v" id="outLambda">—</div></div>
+              <div class="readout"><div class="k">Z_in(d) normalizada</div><div class="v" id="outZin">—</div></div>
+              <div class="readout"><div class="k">Z_in(d) (Ω)</div><div class="v" id="outZinOhm">—</div></div>
+              <div class="readout"><div class="k">d óptima (λ / cm)</div><div class="v" id="outDopt">—</div></div>
+              <div class="readout"><div class="k">l óptima (λ / cm)</div><div class="v" id="outLopt">—</div></div>
+              <div class="readout"><div class="k">VSWR final (con stub)</div><div class="v" id="outVswrFinal">—</div></div>
+              <div class="readout"><div class="k">Pérdida retorno final</div><div class="v" id="outRlFinal">—</div></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Estado de adaptación</h2></div>
+            <div class="status">
+              <span class="dot" id="statusDot"></span>
+              <span id="statusText">Desadaptado</span>
+            </div>
+            <div class="vswr-bar"><div class="vswr-fill" id="vswrFill"></div></div>
+            <div class="status-note" id="statusNote">—</div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Solución paso a paso</h2></div>
+            <div class="formula" id="stepByStep">—</div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== TAB 2: ONDA ESTACIONARIA ===== -->
+    <section class="tab-panel" id="panel-wave">
+      <div class="wave-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Onda estacionaria en la línea</h2>
+            <div class="head-actions">
+              <button id="btnWavePlay" class="btn ghost btn-sm">Pausar</button>
+              <button id="btnWaveCompare" class="btn ghost btn-sm">Comparar con stub</button>
+              <span class="hint">Carga a la derecha · Generador a la izquierda</span>
+            </div>
+          </div>
+
+          <canvas id="wave" width="1200" height="440"></canvas>
+
+          <div class="wave-controls">
+            <div class="field" style="flex:1;min-width:220px">
+              <label>Velocidad de animación</label>
+              <div class="row">
+                <input type="range" id="waveSpeedRange" min="0" max="2" step="0.05" value="1" />
+                <input type="number" id="waveSpeedNum" value="1" step="0.05" />
+              </div>
+            </div>
+            <div class="checks">
+              <label><input type="checkbox" id="chkInstant" checked /> v(d,t) instantáneo</label>
+              <label><input type="checkbox" id="chkEnvelope" checked /> Envolvente ±|V(d)|</label>
+              <label><input type="checkbox" id="chkIncident" checked /> Incidente</label>
+              <label><input type="checkbox" id="chkReflected" checked /> Reflejada</label>
+            </div>
+          </div>
+
+          <div class="wave-legend" id="waveLegend"></div>
+        </div>
+
+        <div class="wave-side">
+          <section class="panel">
+            <div class="panel-head"><h2>¿Qué está pasando?</h2></div>
+            <p class="explain" id="explainText">—</p>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Fórmula viva</h2></div>
+            <div class="formula" id="formulaBox">—</div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 3: PRÁCTICA GUIADA ===== -->
+    <section class="tab-panel" id="panel-guided">
+      <div class="guided-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Práctica guiada</h2>
+            <span class="hint">Ingresa d y l, el sistema verifica</span>
+          </div>
+          <p class="explain" id="guidedText">—</p>
+
+          <div class="field">
+            <label>d propuesta (λ)</label>
+            <div class="row">
+              <input type="range" id="guidedDRange" min="0" max="0.5" step="0.001" value="0.2" />
+              <input type="number" id="guidedDNum" value="0.2" step="0.001" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>l propuesta (λ)</label>
+            <div class="row">
+              <input type="range" id="guidedLRange" min="0" max="0.5" step="0.001" value="0.15" />
+              <input type="number" id="guidedLNum" value="0.15" step="0.001" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Tipo de stub para la práctica</label>
+            <div class="segmented" id="guidedStubType">
+              <button data-val="short" class="active">Cortocircuito</button>
+              <button data-val="open">Abierto</button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="btnGuided" class="btn primary">Nueva carga de práctica</button>
+            <button id="btnGuidedCheck" class="btn ghost">Verificar solución</button>
+            <button id="btnGuidedShow" class="btn ghost">Mostrar solución</button>
+          </div>
+
+          <div class="status" style="margin-top:14px">
+            <span class="dot" id="guidedDot"></span>
+            <span id="guidedStatus">—</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Carta de Smith (práctica)</h2></div>
+          <canvas id="smithGuided" width="700" height="700"></canvas>
+          <div class="chart-legend" id="chartLegendGuided"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 4: LÍNEAS DE TRANSMISIÓN ===== -->
+    <section class="tab-panel" id="panel-lines">
+      <div class="lines-grid">
+        <div class="lines-side">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Parámetros de la línea</h2>
+              <span class="hint">Comparte Z₀, f, εᵣ y Z_L con el laboratorio</span>
+            </div>
+
+            <div class="field">
+              <label>Longitud de la línea ℓ (λ)</label>
+              <div class="row">
+                <input type="range" id="lineLRange" min="0" max="1" step="0.001" value="0.25" />
+                <input type="number" id="lineLNum" value="0.25" step="0.001" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Longitud de la línea ℓ (cm)</label>
+              <div class="row">
+                <input type="range" id="lineLCmRange" min="0" max="100" step="0.1" value="25" />
+                <input type="number" id="lineLCmNum" value="25" step="0.1" />
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="btnShort" class="btn ghost btn-sm">Carga en corto</button>
+              <button id="btnOpen" class="btn ghost btn-sm">Carga abierta</button>
+              <button id="btnMatched" class="btn ghost btn-sm">Carga adaptada</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Esquema de la línea</h2></div>
+            <canvas id="lineScheme" width="700" height="180"></canvas>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Cálculos con sustitución numérica</h2></div>
+            <div class="formula" id="lineFormula">—</div>
+          </section>
+        </div>
+
+        <div class="lines-main">
+          <section class="panel">
+            <div class="panel-head"><h2>Lugar geométrico de Z_in(d), d ∈ [0, ℓ]</h2></div>
+            <canvas id="lineSmith" width="700" height="700"></canvas>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>|V(d)| y |I(d)| a lo largo de la línea</h2></div>
+            <canvas id="linePlots" width="1200" height="520"></canvas>
+            <div class="wave-legend" id="lineLegend"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Transformador de cuarto de onda</h2></div>
+            <div class="formula" id="qwFormula">—</div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    Universidad Nacional de Piura · EE3405 Teoría de Campos Electromagnéticos
+  </footer>
+
+  <script src="assets/js/math.js"></script>
+  <script src="assets/js/presets.js"></script>
+  <script src="assets/js/chart.js"></script>
+  <script src="assets/js/wave.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/export.js"></script>
+  <script src="assets/js/lines.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
